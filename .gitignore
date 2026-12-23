@@ -31,3 +31,40 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Rules shared with the frame repository ###
+!.mvn/wrapper/maven-wrapper.jar
+.kotlin
+.idea/
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+context
+.run-logs/
+*.log
+payload.json
+.env
+**/deeptutor-data/
+.codex-tmp/
+.m2-test-repository/
+.graphify-tools/
+graphify-out/
+.claude/
+claude/
+.agents/
+agents/
+~$*
+.mvn-cache/
+services/content-service/media/
+scripts/vocabulary-audio/.cache/
+scripts/vocabulary-audio/node_modules/
+scripts/practice-covers/.cache/
+scripts/listening-test/.cache/
+scripts/listening-test/node_modules/
+third_party/
+secrets/
