@@ -15,7 +15,6 @@ import com.ieltspath.events.user.PasswordResetRequestedV1;
 import com.ieltspath.events.user.UserDeletedV1;
 import com.ieltspath.events.user.UserEmailVerificationStateV1;
 import com.ieltspath.events.user.UserMessaging;
-import com.ieltspath.events.user.UserSessionsRevokedV1;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -36,7 +35,7 @@ class UserOutboxConfig {
     private static final Set<String> SUPPORTED_EVENT_TYPES = Set.of(
             PasswordResetRequestedV1.EVENT_TYPE, PasswordChangedV1.EVENT_TYPE, GoogleAccountLinkedV1.EVENT_TYPE,
             GoogleAccountUnlinkedV1.EVENT_TYPE, PasswordResetGoogleOnlyV1.EVENT_TYPE, EmailVerificationRequestedV1.EVENT_TYPE,
-            UserEmailVerificationStateV1.EVENT_TYPE, UserDeletedV1.EVENT_TYPE, UserSessionsRevokedV1.EVENT_TYPE,
+            UserEmailVerificationStateV1.EVENT_TYPE, UserDeletedV1.EVENT_TYPE,
             com.ieltspath.events.user.StaffDirectoryChangedV1.EVENT_TYPE);
 
     @Bean

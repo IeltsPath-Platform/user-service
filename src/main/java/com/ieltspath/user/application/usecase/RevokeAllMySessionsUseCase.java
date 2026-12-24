@@ -16,7 +16,6 @@ import com.ieltspath.user.application.port.AccessTokenRevocationStore;
 public class RevokeAllMySessionsUseCase {
     private final RefreshTokenRepository tokens;
     private final AccessTokenRevocationStore accessTokens;
-    private final SessionRevocationOutbox sessionRevocations;
     private AuthAuditSupport authAudit;
     private AuthMetrics authMetrics;
 
@@ -33,10 +32,8 @@ public class RevokeAllMySessionsUseCase {
                 exceptCurrent ? currentSessionId : null);
         if (exceptCurrent && currentSessionId != null) {
             tokens.revokeAllActiveExceptSession(userId, currentSessionId, now, "SESSION_REVOKED");
-            sessionRevocations.allSessionsExcept(userId, currentSessionId, SessionRevocationOutbox.USER_REQUEST);
         } else {
             tokens.revokeAllActiveForUser(userId, now, "SESSION_REVOKED");
-            sessionRevocations.allSessions(userId, SessionRevocationOutbox.USER_REQUEST);
         }
         revokedSessions.forEach(accessTokens::revokeSession);
         if (authAudit != null) authAudit.record("SESSIONS_REVOKED_ALL", userId, null,

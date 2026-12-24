@@ -46,8 +46,6 @@ class AssignRoleUseCaseTest {
     @Mock
     private AccessTokenRevocationStore accessTokens;
     @Mock
-    private SessionRevocationOutbox sessionRevocations;
-    @Mock
     private AuthAuditSupport authAudit;
     @InjectMocks
     private AssignRoleUseCase useCase;
@@ -82,7 +80,6 @@ class AssignRoleUseCaseTest {
 
         assertThat(updated.getRoles()).extracting(role -> role.getName().name()).containsExactly("ADMIN");
         verify(refreshTokens).revokeAllActiveForUser(eq(userId), any(LocalDateTime.class), eq("ADMIN"));
-        verify(sessionRevocations).allSessions(userId, SessionRevocationOutbox.ADMIN);
     }
 
     @Test

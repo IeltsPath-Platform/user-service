@@ -43,7 +43,6 @@ class UserManagementRulesUseCaseTest {
     @Mock UserLock userLock;
     @Mock AccessTokenRevocationStore accessTokens;
     @Mock RefreshTokenRepository refreshTokens;
-    @Mock SessionRevocationOutbox sessionRevocations;
 
     private AssignRoleUseCase assignRole;
     private ChangeUserStatusUseCase changeStatus;
@@ -51,8 +50,8 @@ class UserManagementRulesUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        assignRole = new AssignRoleUseCase(users, roles, userLock, refreshTokens, accessTokens, sessionRevocations);
-        changeStatus = new ChangeUserStatusUseCase(users, userLock, refreshTokens, accessTokens, sessionRevocations);
+        assignRole = new AssignRoleUseCase(users, roles, userLock, refreshTokens, accessTokens);
+        changeStatus = new ChangeUserStatusUseCase(users, userLock, refreshTokens, accessTokens);
         createUser = new CreateUserUseCase(users, roles, passwordEncoder, new PasswordPolicyService(password -> false,
                 new com.ieltspath.user.config.AuthPasswordProperties(8, 12)));
     }
@@ -158,7 +157,6 @@ class UserManagementRulesUseCaseTest {
         User saved = assignRole.execute(new AssignRoleCommand(adminId, Set.of("CUSTOMER"), rootId));
 
         org.assertj.core.api.Assertions.assertThat(saved.isAdmin()).isFalse();
-        verify(sessionRevocations).allSessions(adminId, SessionRevocationOutbox.ADMIN);
     }
 
     @Test

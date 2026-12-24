@@ -28,11 +28,9 @@ class LogoutUseCaseTest {
     private TokenHashService tokenHashService;
     @Mock
     private AccessTokenRevocationStore accessTokens;
-    @Mock
-    private SessionRevocationOutbox sessionRevocations;
 
     private LogoutUseCase useCase() {
-        return new LogoutUseCase(refreshTokenRepository, tokenHashService, accessTokens, sessionRevocations);
+        return new LogoutUseCase(refreshTokenRepository, tokenHashService, accessTokens);
     }
 
     @Test
@@ -52,15 +50,13 @@ class LogoutUseCaseTest {
         assertThat(storedToken.getRevokedAt()).isNotNull();
         verify(refreshTokenRepository).save(storedToken);
         verify(accessTokens).revokeSession(storedToken.getFamilyId());
-        verify(sessionRevocations).sessions(storedToken.getUserId(), List.of(storedToken.getFamilyId()),
-                SessionRevocationOutbox.LOGOUT);
     }
 
     @Test
     void ignoresBlankRefreshToken() {
         useCase().execute(" ");
 
-        verifyNoInteractions(refreshTokenRepository, tokenHashService, sessionRevocations);
+        verifyNoInteractions(refreshTokenRepository, tokenHashService);
     }
 
     @Test
@@ -71,6 +67,5 @@ class LogoutUseCaseTest {
         useCase().execute("unknown");
 
         verify(refreshTokenRepository, never()).save(any());
-        verifyNoInteractions(sessionRevocations);
     }
 }

@@ -44,7 +44,6 @@ class ChangePasswordUseCaseTest {
     @Mock UserLock userLock;
     @Mock UserNoticeOutbox notices;
     @Mock AccessTokenRevocationStore accessTokens;
-    @Mock SessionRevocationOutbox sessionRevocations;
 
     private final Map<UUID, PasswordChangeAttempts> stored = new HashMap<>();
     private ChangePasswordUseCase useCase;
@@ -56,7 +55,7 @@ class ChangePasswordUseCaseTest {
             @Override public void save(PasswordChangeAttempts attempts) { stored.put(attempts.getUserId(), attempts); }
             @Override public void deleteByUserId(UUID userId) { stored.remove(userId); }
         }, notices, new PasswordPolicyService(password -> false,
-                new com.ieltspath.user.config.AuthPasswordProperties(8, 12)), accessTokens, sessionRevocations);
+                new com.ieltspath.user.config.AuthPasswordProperties(8, 12)), accessTokens);
     }
 
     private User userWithHash(UUID id) {
@@ -78,7 +77,6 @@ class ChangePasswordUseCaseTest {
         assertEquals("new-hash", user.getPasswordHash());
         verify(tokens).revokeAllActiveForUser(eq(id), any(), eq("PASSWORD_CHANGE"));
         verify(accessTokens).revokeUser(eq(id), any());
-        verify(sessionRevocations).allSessions(id, SessionRevocationOutbox.PASSWORD_CHANGE);
         assertTrue(stored.isEmpty());
     }
 
@@ -105,7 +103,7 @@ class ChangePasswordUseCaseTest {
 
         assertEquals("CURRENT_PASSWORD_INVALID", error.getCode());
         assertEquals(1, stored.get(id).getFailures());
-        verifyNoInteractions(tokens, sessionRevocations);
+        verifyNoInteractions(tokens);
     }
 
     @Test void rateLimitsAfterFiveWrongPasswords() {

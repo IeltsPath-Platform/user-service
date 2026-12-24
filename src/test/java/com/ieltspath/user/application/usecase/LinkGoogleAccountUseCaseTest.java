@@ -54,7 +54,6 @@ class LinkGoogleAccountUseCaseTest {
     @Mock AuthTokenIssuer tokenIssuer;
     @Mock UserNoticeOutbox notices;
     @Mock AccessTokenRevocationStore accessTokens;
-    @Mock SessionRevocationOutbox sessionRevocations;
 
     private LinkGoogleAccountUseCase useCase;
     private final UUID userId = UUID.randomUUID();
@@ -63,8 +62,7 @@ class LinkGoogleAccountUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        useCase = new LinkGoogleAccountUseCase(users, identities, roles, refreshTokens, userLock, tokenIssuer, notices, accessTokens,
-                sessionRevocations);
+        useCase = new LinkGoogleAccountUseCase(users, identities, roles, refreshTokens, userLock, tokenIssuer, notices, accessTokens);
         lenient().when(users.findById(userId)).thenReturn(Optional.of(customerWithPassword));
         lenient().when(tokenIssuer.issue(any(User.class))).thenReturn(tokens);
         lenient().when(identities.save(any(OAuthIdentity.class))).thenAnswer(call -> call.getArgument(0));
@@ -124,7 +122,6 @@ class LinkGoogleAccountUseCaseTest {
         assertThat(unverified.getPasswordHash()).isNull();
         verify(users).clearPasswordHash(userId);
         verify(refreshTokens).revokeAllActiveForUser(eq(userId), any(), eq("GOOGLE_LINK"));
-        verify(sessionRevocations).allSessions(userId, SessionRevocationOutbox.GOOGLE_LINK);
         verify(users).save(unverified);
         verify(notices).enqueue(any(), eq(userId), eq(UserEmailVerificationStateV1.EVENT_TYPE), any());
         verify(notices).enqueue(any(), eq(userId), eq(GoogleAccountLinkedV1.EVENT_TYPE), any());

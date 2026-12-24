@@ -34,7 +34,6 @@ class RefreshTokenUseCaseTest {
     @Mock AuthTokenIssuer issuer;
     @Mock UserLock userLock;
     @Mock AccessTokenRevocationStore accessTokens;
-    @Mock SessionRevocationOutbox sessionRevocations;
 
     @Test
     void rotatesWithinTheSameSessionAndRecordsRequestContext() {
@@ -75,8 +74,6 @@ class RefreshTokenUseCaseTest {
                 .hasMessage("Refresh token không hợp lệ");
         verify(tokens).revokeFamily(eq(familyId), any(), eq("REUSE_DETECTED"));
         verify(accessTokens).revokeSession(familyId);
-        verify(sessionRevocations).sessions(token.getUserId(), java.util.List.of(familyId),
-                SessionRevocationOutbox.REUSE_DETECTED);
         verifyNoInteractions(users);
     }
 
@@ -92,7 +89,6 @@ class RefreshTokenUseCaseTest {
         assertThatThrownBy(() -> useCase().execute("raw", LoginContext.UNKNOWN))
                 .isInstanceOf(AuthenticationFailedException.class);
         verify(tokens, never()).revokeFamily(any(), any(), anyString());
-        verifyNoInteractions(sessionRevocations);
     }
 
     @Test
@@ -120,8 +116,6 @@ class RefreshTokenUseCaseTest {
         assertThatThrownBy(() -> useCase().execute("raw", LoginContext.UNKNOWN))
                 .isInstanceOf(AuthenticationFailedException.class);
         verify(tokens).revokeFamily(eq(familyId), any(), eq("SESSION_REVOKED"));
-        verify(sessionRevocations).sessions(token.getUserId(), java.util.List.of(familyId),
-                SessionRevocationOutbox.SESSION_EXPIRED);
     }
 
     @Test
@@ -143,7 +137,7 @@ class RefreshTokenUseCaseTest {
     }
 
     private RefreshTokenUseCase useCase() {
-        return new RefreshTokenUseCase(tokens, users, hashes, issuer, userLock, accessTokens, sessionRevocations);
+        return new RefreshTokenUseCase(tokens, users, hashes, issuer, userLock, accessTokens);
     }
 
     private RefreshToken token(UUID userId, UUID familyId, LocalDateTime started,
