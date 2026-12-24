@@ -35,7 +35,6 @@ public class AssignRoleUseCase {
     private final UserLock userLock;
     private final RefreshTokenRepository refreshTokens;
     private final AccessTokenRevocationStore accessTokens;
-    private final SessionRevocationOutbox sessionRevocations;
     private AuthAuditSupport authAudit;
     private AuthMetrics authMetrics;
 
@@ -77,7 +76,6 @@ public class AssignRoleUseCase {
         User saved = userRepository.save(user);
         refreshTokens.revokeAllActiveForUser(user.getId(), LocalDateTime.now(), "ADMIN");
         accessTokens.revokeUser(user.getId(), Instant.now());
-        sessionRevocations.allSessions(user.getId(), SessionRevocationOutbox.ADMIN);
         if (authAudit != null) authAudit.record("ROLE_CHANGED", user.getId(), null,
                 roleChangeDetail(command.actorId(), previousRole, roleNames.iterator().next().name()));
         if (authMetrics != null) authMetrics.record("auth.session.revoked", "reason", "ADMIN");

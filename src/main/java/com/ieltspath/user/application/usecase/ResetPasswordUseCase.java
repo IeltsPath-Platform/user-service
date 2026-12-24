@@ -38,7 +38,6 @@ public class ResetPasswordUseCase {
     private final UserNoticeOutbox notices;
     private final AccessTokenRevocationStore accessTokens;
     private final PasswordPolicyService passwordPolicy;
-    private final SessionRevocationOutbox sessionRevocations;
     private AuthAuditSupport authAudit;
     private AuthMetrics authMetrics;
 
@@ -90,7 +89,6 @@ public class ResetPasswordUseCase {
         userRepository.save(user);
         refreshTokenRepository.revokeAllActiveForUser(user.getId(), java.time.LocalDateTime.now(), "PASSWORD_RESET");
         accessTokens.revokeUser(user.getId(), java.time.Instant.now());
-        sessionRevocations.allSessions(user.getId(), SessionRevocationOutbox.PASSWORD_RESET);
 
         UUID eventId = UUID.randomUUID();
         notices.enqueue(eventId, user.getId(), PasswordChangedV1.EVENT_TYPE, new PasswordChangedV1(eventId,
